@@ -1,0 +1,68 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: students
+// Document ID: auto-generated
+// Fields:
+//   - name: string (required) - Full name
+//   - section: string (required, 'A' or 'C') - Section
+//   - photoUrl: string (required, URL) - Profile picture
+//   - linkedin: string (optional, URL) - LinkedIn
+//   - facebook: string (optional, URL) - Facebook
+//   - instagram: string (optional, URL) - Instagram
+//   - batch: string (required) - BBA 16
+//   - year: string (required) - 2025
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "zilhaj128@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['name', 'section', 'photoUrl', 'batch', 'year']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.section in ['A', 'B'] &&
+             data.photoUrl is string && (data.photoUrl == "" || data.photoUrl.matches("^https?://.*")) &&
+             data.batch == "BBA 16" &&
+             data.year == "2025" &&
+             (!('linkedin' in data) || (data.linkedin is string && data.linkedin.matches("^https?://.*"))) &&
+             (!('facebook' in data) || (data.facebook is string && data.facebook.matches("^https?://.*"))) &&
+             (!('instagram' in data) || (data.instagram is string && data.instagram.matches("^https?://.*")));
+    }
+
+    match /students/{studentId} {
+      // Publicly readable
+      allow read: if true;
+      
+      // Only admin can write
+      allow create: if isAdmin() && isValidStudent(request.resource.data);
+      allow update: if isAdmin() && isValidStudent(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /requests/{requestId} {
+      // Anyone can submit a request
+      allow create: if isValidStudent(request.resource.data);
+      
+      // Only admin can manage requests
+      allow read: if isAdmin();
+      allow update: if isAdmin() && isValidStudent(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

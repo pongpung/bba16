@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "A student in the BBA 16th batch (2025).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the student."
+        },
+        "section": {
+          "type": "string",
+          "enum": ["A", "B"],
+          "description": "The section the student belongs to."
+        },
+        "photoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the student's profile picture."
+        },
+        "linkedin": {
+          "type": "string",
+          "format": "uri",
+          "description": "LinkedIn profile URL."
+        },
+        "facebook": {
+          "type": "string",
+          "format": "uri",
+          "description": "Facebook profile URL."
+        },
+        "instagram": {
+          "type": "string",
+          "format": "uri",
+          "description": "Instagram profile URL."
+        },
+        "batch": {
+          "type": "string",
+          "description": "Batch name (BBA 16)."
+        },
+        "year": {
+          "type": "string",
+          "description": "Year of the batch (2025)."
+        }
+      },
+      "required": ["name", "section", "photoUrl", "batch", "year"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": "Student",
+      "description": "Collection of BBA 16 students."
+    },
+    "/requests/{requestId}": {
+      "schema": "Student",
+      "description": "Pending student profile requests."
+    }
+  }
+}
